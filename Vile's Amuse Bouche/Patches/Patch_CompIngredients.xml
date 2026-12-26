@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Patch>
+  <!--
+    Vile's Amuse Bouche defines every meal with its own <comps> block that only
+    lists CompProperties_Rottable. That overrides the <comps> it would otherwise
+    inherit from its parent, so these meals end up with no ingredient record.
+
+    Core SK's !DummyAbstracts.xml re-points the parent of MealLavish at
+    SK.SK_MealLavishBaseDummy -> SK_MealLavishBase -> SK_MealBaseIngredientless,
+    and MealFine at SK.SK_MealFineBaseDummy -> SK_MealFineBase, which has no
+    CompProperties_Ingredients either. That is why a ParentName="SK_MealBase"
+    match never hit them, and why only these two meals are broken while the rest
+    of Vile's meals (still parented on SK_MealBase) work.
+
+    Without CompProperties_Ingredients the game never stores what a meal was
+    cooked from. Variety Matters 2 then has no ingredient data to count.
+
+    This patch adds the missing component to any of these meals that lacks it.
+  -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="MealLavish" or defName="MealFine" or defName="MealFine_MeatVile" or defName="MealFine_VegVile" or defName="MealLavish_MeatVile" or defName="MealLavish_VegVile"][not(comps/li[@Class="CompProperties_Ingredients"])]/comps</xpath>
+    <value>
+      <li Class="CompProperties_Ingredients">
+        <splitTransferableFoodKind>true</splitTransferableFoodKind>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[@ParentName="SK_MealBase"][not(comps/li[@Class="CompProperties_Ingredients"])]/comps</xpath>
+    <value>
+      <li Class="CompProperties_Ingredients">
+        <splitTransferableFoodKind>true</splitTransferableFoodKind>
+      </li>
+    </value>
+  </Operation>
+</Patch>
